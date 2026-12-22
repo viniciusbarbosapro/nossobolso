@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #F5F6F8;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #ECEFF3;
+  --color-line: #DFE3E8;
+  --color-line-strong: #C9D0D9;
+
+  --color-ink: #0F1722;
+  --color-ink-muted: #4C5663;
+  --color-ink-subtle: #64707D;
+
+  --color-accent: #0E5A4C;
+  --color-accent-hover: #0B473C;
+  --color-accent-soft: #E3F0EC;
+  --color-accent-ink: #0A3D34;
+
+  --color-danger: #B42318;
+  --color-danger-soft: #FEF3F2;
+  --color-danger-line: #FECDCA;
+
+  --color-warning: #B54708;
+  --color-warning-soft: #FFFAEB;
+  --color-warning-line: #FEDF89;
+
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* 3-size body discipline */
+  --text-heading: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-meta: 0.8125rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Post-interaction form validation (Modern Web Guidance) */
+  :is(input, select, textarea):is(:user-invalid) {
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-soft);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Standard scrollbars with 3:1+ contrast + WebKit fallback */
+.scrollbar-thin {
+  --scrollbar-thumb: #64707D;
+  --scrollbar-track: #ECEFF3;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .scrollbar-thin {
+    scrollbar-width: auto;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+  }
+}
+
+/* Native modal dialog top-layer behavior and animation */
+dialog.nb-dialog {
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 24px 48px rgb(15 23 34 / 0.22);
+  max-width: min(calc(100vw - 1.5rem), 34rem);
+  width: 100%;
+  max-height: min(92dvh, 48rem);
+  margin: auto;
+  overflow: hidden;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.15s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.nb-dialog.nb-dialog--compact {
+  max-width: min(calc(100vw - 1.5rem), 24rem);
+}
+
+dialog.nb-dialog.nb-dialog--sheet-mobile {
+  @media (max-width: 639px) {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+dialog.nb-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.nb-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 34 / 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.15s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.nb-dialog {
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+dialog.nb-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+}
+
+dialog.nb-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgb(15 23 34 / 0.56);
+  backdrop-filter: blur(3px);
+
+  @starting-style {
+    background-color: rgb(15 23 34 / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.nb-dialog,
+  dialog.nb-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Crisp motion utility for spinners */
+.nb-spin {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: nb-rotate 0.85s linear infinite;
+  }
+}
+
+@keyframes nb-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
