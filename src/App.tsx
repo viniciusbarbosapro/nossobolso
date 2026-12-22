@@ -380,6 +380,16 @@ function NossoBolsoApp() {
   const handleJoinHousehold = async (code: string) => {
     if (!user) return;
     const hh = await joinHouseholdByCode(user, code);
+    if (hh.id !== householdId) {
+      // Limpa os dados do espaço anterior antes de assinar o novo
+      setTransactions([]);
+      setBudgets([]);
+      setRecurringBills([]);
+      setBillPayments([]);
+      setGoals([]);
+      setContributionsByGoal({});
+      setSelectedGoalId(null);
+    }
     setHousehold(hh);
     setHouseholdId(hh.id);
     showToast(`Você entrou em "${hh.name}".`);
@@ -866,6 +876,7 @@ function NossoBolsoApp() {
           userEmail={user?.email || ''}
           isDemo={isDemo}
           onUpdateSettings={handleUpdateSettings}
+          onJoinByCode={handleJoinHousehold}
           onSignOut={handleSignOut}
         />
       )}

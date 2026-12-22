@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, LogOut } from 'lucide-react';
+import { Check, Copy, KeyRound, LogOut } from 'lucide-react';
 import type { Household } from '../types/finance';
 import { getMemberName, normalizeSplitRatio } from '../utils/finance';
 import { PWAInstallButton } from '../components/PWAInstallButton';
@@ -15,6 +15,7 @@ interface SpaceViewProps {
     splitRatioOwner?: number;
     memberNames?: Record<string, string>;
   }) => Promise<void>;
+  onJoinByCode: (code: string) => Promise<void>;
   onSignOut: () => Promise<void>;
 }
 
@@ -24,6 +25,7 @@ export const SpaceView: React.FC<SpaceViewProps> = ({
   userEmail,
   isDemo,
   onUpdateSettings,
+  onJoinByCode,
   onSignOut,
 }) => {
   const [name, setName] = useState(household.name);
@@ -33,6 +35,9 @@ export const SpaceView: React.FC<SpaceViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [inviteCode, setInviteCode] = useState('');
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
 
   const ownerUid = household.createdByUid;
   const partnerUid = household.memberUids.find((id) => id !== ownerUid) ?? null;
@@ -62,6 +67,29 @@ export const SpaceView: React.FC<SpaceViewProps> = ({
       setTimeout(() => setSavedNotice(false), 2500);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleJoinSpace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setJoinError(null);
+    const cleaned = inviteCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (cleaned.length !== 6) {
+      setJoinError('Digite o código de 6 caracteres enviado pelo parceiro(a).');
+      return;
+    }
+    if (cleaned === household.inviteCode) {
+      setJoinError('Este código já pertence ao espaço em que você está.');
+      return;
+    }
+    setJoining(true);
+    try {
+      await onJoinByCode(cleaned);
+      setInviteCode('');
+    } catch (err) {
+      setJoinError(err instanceof Error ? err.message : 'Não foi possível entrar neste espaço.');
+    } finally {
+      setJoining(false);
     }
   };
 
@@ -104,6 +132,80 @@ export const SpaceView: React.FC<SpaceViewProps> = ({
             </>
           )}
         </button>
+      </section>
+
+      {/* Entrar no espaço do parceiro(a) pelo código */}
+      <section className="bg-white border border-[#DFE3E8] rounded-2xl p-6">
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F4EE] text-[#0E5A4C]">
+            <KeyRound className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-[1.125rem] font-semibold text-[#0F1722]">
+              Entrar no espaço do parceiro(a)
+            </h2>
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-[#64707D]">
+              Recebeu o código de convite? Digite aqui para integrar o mesmo espaço e dividir as
+              contas juntos.
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleJoinSpace} className="mt-5 flex flex-col sm:flex-row sm:items-end gap-3">
+          <div className="flex-1">
+            <label
+              htmlFor="sp-join-code"
+              className="block text-[0.8125rem] font-medium text-[#0F1722] mb-1.5"
+            >
+              Código de convite (6 caracteres)
+            </label>
+            <input
+              id="sp-join-code"
+              type="text"
+              inputMode="text"
+              maxLength={6}
+              required
+              spellCheck={false}
+              autoComplete="off"
+              disabled={isDemo || joining}
+              value={inviteCode}
+              onChange={(e) =>
+                setInviteCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
+              }
+              placeholder="AB12CD"
+              className="w-full rounded-lg border border-[#C9D0D9] bg-white px-3.5 py-2.5 text-center text-[1.25rem] font-semibold tracking-[0.22em] text-[#0F1722] tabular-nums uppercase placeholder:tracking-[0.22em] placeholder:font-normal placeholder:text-[#64707D] transition-colors focus:border-[#0E5A4C] disabled:bg-[#F5F6F8] disabled:text-[#64707D]"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={isDemo || joining}
+            className="rounded-lg bg-[#0E5A4C] px-5 py-2.5 text-[0.875rem] font-semibold text-white hover:bg-[#0B473C] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {joining ? 'Entrando...' : 'Entrar no espaço'}
+          </button>
+        </form>
+
+        {joinError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-[0.8125rem] text-[#B42318]"
+          >
+            {joinError}
+          </div>
+        )}
+
+        {isDemo && (
+          <p className="mt-3 text-[0.8125rem] text-[#64707D]">
+            Para entrar no espaço do parceiro(a),{' '}
+            <button
+              type="button"
+              onClick={() => void onSignOut()}
+              className="font-semibold text-[#0E5A4C] underline underline-offset-2 hover:text-[#0B473C] cursor-pointer"
+            >
+              saia da demonstração e entre com sua conta
+            </button>.
+          </p>
+        )}
       </section>
 
       {/* Configurações */}
