@@ -222,7 +222,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 type="text"
                 inputMode="decimal"
                 required
-                autoFocus
                 enterKeyHint="next"
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}

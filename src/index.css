@@ -64,6 +64,18 @@
     border-color: var(--color-danger);
     background-color: var(--color-danger-soft);
   }
+
+}
+
+/* Mobile: 16px evita zoom automático do iOS ao focar, e touch-action mantém
+   toque/foco confiável em campos de texto dentro de formulários e modais.
+   Fora de @layer para vencer as utilities do Tailwind (ex.: text-[0.9375rem]). */
+@media (max-width: 639px) {
+  :is(input, select, textarea):not([type='hidden']):not([type='checkbox']):not([type='radio']) {
+    font-size: 1rem;
+    touch-action: manipulation;
+    scroll-margin-bottom: 14rem;
+  }
 }
 
 .tabular-nums {

@@ -344,6 +344,11 @@ function NossoBolsoApp() {
     setShowAuthScreen(false);
     if (isDemo) {
       setIsDemo(false);
+      if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('autostart')) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('autostart');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
       setHousehold(null);
       setHouseholdId(null);
       setTransactions([]);
@@ -764,6 +769,7 @@ function NossoBolsoApp() {
       }}
       household={household}
       isDemo={isDemo}
+      onExitDemo={handleSignOut}
     >
       {activeTab === 'home' && (
         <HomeView

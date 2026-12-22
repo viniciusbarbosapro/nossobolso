@@ -118,7 +118,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   const displayedError = localError ?? error;
-  const inputsDisabled = loading || !supabaseConfigured;
+  const inputsDisabled = loading;
 
   return (
     <div className="min-h-dvh bg-[#F5F6F8] flex flex-col">
@@ -164,16 +164,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
       <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-4 sm:px-0 -mt-16 sm:-mt-20 pb-12">
         <div className="rounded-2xl bg-white border border-[#DFE3E8] shadow-[0_12px_32px_rgb(15_23_34_/_0.07)] p-6 sm:p-7">
-          {!supabaseConfigured && (
-            <div
-              role="status"
-              className="mb-5 rounded-xl border border-[#FEDF89] bg-[#FFFAEB] px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-[#7A2E0E]"
-            >
-              Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY em .env.local para conectar ao
-              banco. O modo demonstração já funciona abaixo.
-            </div>
-          )}
-
           <div
             role="tablist"
             aria-label="Modo de acesso"

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   FileUp,
   Home,
   PieChart,
@@ -20,6 +21,7 @@ interface AppShellProps {
   onNewTransaction: () => void;
   household: Household;
   isDemo: boolean;
+  onExitDemo: () => void;
   children: React.ReactNode;
 }
 
@@ -46,6 +48,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   onNewTransaction,
   household,
   isDemo,
+  onExitDemo,
   children,
 }) => {
   const isOnline = useOnlineStatus();
@@ -117,9 +120,19 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         <div className="p-4 border-t border-[#DFE3E8] space-y-3">
           {isDemo && (
-            <p className="text-[0.8125rem] text-[#64707D] text-center">
-              Modo demonstração local
-            </p>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={onExitDemo}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#C9D0D9] bg-white px-3 py-2 text-[0.875rem] font-semibold text-[#0F1722] hover:bg-[#F5F6F8] transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Voltar ao início</span>
+              </button>
+              <p className="text-[0.8125rem] text-[#64707D] text-center">
+                Modo demonstração local
+              </p>
+            </div>
           )}
           <PWAInstallButton variant="sidebar" />
         </div>
@@ -132,6 +145,16 @@ export const AppShell: React.FC<AppShellProps> = ({
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
+          {isDemo && (
+            <button
+              type="button"
+              onClick={onExitDemo}
+              className="inline-flex items-center gap-1 h-9 px-2.5 rounded-lg border border-[#DFE3E8] bg-white text-[0.8125rem] font-semibold text-[#0F1722] hover:bg-[#F5F6F8] transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Voltar</span>
+            </button>
+          )}
           <BrandMark className="w-7 h-7 shrink-0" />
           <span className="text-[1rem] font-bold tracking-tight text-[#0F1722] truncate">
             NossoBolso
